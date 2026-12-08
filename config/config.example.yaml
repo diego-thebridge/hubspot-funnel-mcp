@@ -1,0 +1,66 @@
+# Configuration for YOUR HubSpot portal. Copy to config/config.yaml (git-ignored)
+# and point FUNNEL_CONFIG at it. The code contains no ids: they all live here.
+#
+# Before trusting any number, check each property below on a handful of real
+# deals. The usual failure is not an error, it is an empty table: a property
+# that looks right but is 2% populated, or an enum label used where the API
+# returns an internal value.
+
+timezone: Europe/Madrid          # where your team's week starts and ends
+
+pipeline:
+  id: "default"                  # Settings → Objects → Deals → Pipelines
+  stages:                        # logical name -> stage id (internal value)
+    qualified: "appointmentscheduled"
+    discovery: "qualifiedtobuy"
+    proposal: "presentationscheduled"
+    won: "closedwon"
+    lost: "closedlost"
+  funnel: [qualified, discovery, proposal, won]  # in order; must end with won
+  won_stage: won
+  lost_stage: lost
+
+properties:
+  owner: hubspot_owner_id
+  last_activity: notes_last_updated
+  segment: product_line          # optional; remove if you don't segment
+  loss_reason: closed_lost_reason_code   # an ENUM works best; free text won't group
+  # Property holding when a deal first entered a stage. Check the name in your
+  # portal: newer portals expose hs_v2_date_entered_<stageId>.
+  stage_entered_template: "hs_v2_date_entered_{stage_id}"
+
+# HubSpot `date` properties (a calendar day, no time). Leave datetimes out.
+date_only_properties: []
+
+# Added to every query. Use it to keep out what distorts your funnel: test
+# records, a subsidised programme, a partner channel... Max 6 filters per query
+# in total, so keep this short.
+exclusions:
+  - {propertyName: dealname, operator: NOT_CONTAINS_TOKEN, value: "TEST"}
+
+windows:
+  maturity_days: 14              # measure every cohort at this age
+  abandon_after_days: 90
+  baseline_weeks: 8
+
+loss_reasons:
+  min_volume: 5
+  alert_threshold_points: 3
+  families:                      # internal enum values, NOT labels. Last = catch-all.
+    ghosting: [no_response]
+    price: [price, no_budget]
+    timing: [later]
+    competition: [competitor]
+    other: [other]
+
+owners:
+  confidence: 0.95
+  min_deals: 15
+
+remote:
+  cache_minutes: 15
+  allowed_domains: [your-company.com]
+  restricted_tools: [owner_performance, stalled_deals]
+  redirect_uris:
+    - https://claude.ai/api/mcp/auth_callback
+    - https://claude.com/api/mcp/auth_callback

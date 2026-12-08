@@ -1,0 +1,42 @@
+[project]
+name = "hubspot-funnel-mcp"
+version = "0.1.0"
+description = "An MCP server that answers sales-funnel questions about a HubSpot deal pipeline: closed, read-only analytical tools instead of raw CRM access."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Diego" }]
+requires-python = ">=3.12"
+dependencies = [
+    "fastmcp>=3.4.5",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Remote HTTPS server: OAuth sessions encrypted at rest, optionally in Firestore.
+remote = ["cryptography>=42", "py-key-value-aio[firestore]>=0.4.5"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hubspot-funnel-mcp = "funnel_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+funnel_mcp = ["demo.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

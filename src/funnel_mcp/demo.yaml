@@ -1,0 +1,60 @@
+# Demo configuration. It describes the synthetic portal built by demo_data.py.
+# For your own portal, copy config/config.example.yaml and set FUNNEL_CONFIG.
+
+timezone: Europe/Madrid
+
+pipeline:
+  id: "800001"
+  stages:                       # logical name -> HubSpot stage id
+    qualified: "900101"
+    discovery: "900102"
+    proposal: "900103"
+    won: "900104"
+    lost: "900105"
+  funnel: [qualified, discovery, proposal, won]   # in order; must end with won
+  won_stage: won
+  lost_stage: lost
+
+properties:
+  owner: hubspot_owner_id
+  last_activity: notes_last_updated
+  segment: product_tier           # optional: lets tools filter by one value
+  loss_reason: loss_reason
+  # Timestamp a deal FIRST entered a stage. It never changes afterwards, unlike
+  # `dealstage`, which is overwritten (a won deal that is later cancelled would
+  # otherwise vanish from last month's numbers).
+  stage_entered_template: "hs_v2_date_entered_{stage_id}"
+
+date_only_properties: []
+
+exclusions:                      # added to every deal query, HubSpot filter syntax
+  - {propertyName: dealname, operator: NOT_CONTAINS_TOKEN, value: "TEST"}
+
+windows:
+  maturity_days: 14              # cohorts are measured at this age
+  abandon_after_days: 90         # stalled longer than this = zombie, not a task
+  baseline_weeks: 8
+
+loss_reasons:
+  min_volume: 5                  # below this a family can't raise an alert
+  alert_threshold_points: 3      # deviation vs baseline, in percentage points
+  # Keys are INTERNAL enum values, not the labels people see in HubSpot.
+  families:
+    ghosting: [no_response]
+    price: [price_too_high, no_budget]
+    timing: [later, next_quarter]
+    competition: [competitor]
+    fit: [missing_feature, wrong_profile]
+    other: [other]
+
+owners:
+  confidence: 0.95               # 0.90, 0.95 or 0.99
+  min_deals: 15                  # below this, no claim is made about a person
+
+remote:
+  cache_minutes: 15
+  allowed_domains: [example.com]
+  restricted_tools: [owner_performance, stalled_deals]
+  redirect_uris:
+    - https://claude.ai/api/mcp/auth_callback
+    - https://claude.com/api/mcp/auth_callback
